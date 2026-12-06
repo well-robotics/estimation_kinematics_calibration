@@ -1,0 +1,83 @@
+# The G1's mocap takes (scripts/import_takes.py): each of the BeyondMimic ablation's bags with its OptiTrack takes,
+# imported with scripts/import_bag.py --takes, all of a bag's takes aligned and calibrated together, one dataset each,
+# datasets/g1_<bag>_take<i>. The origin bag is left out: its takes were recorded about 78 minutes before it began, and
+# no bag of their session is in the archive. The split is by bag, so that no held-out take shares a bag's calibration
+# with a training one: one bag of each of the ablation's families held out (armature, the noise's frequency, the
+# policy's gains and attitude, the delay, the history), 15 of the 42 takes.
+archive: Dataset_beyondmimic.zip
+archive_sha256: 540d04571791dc8c684443a6334d7e74bef61a1c231237a9f5f9dfacd4647ae1
+robot: g1_29dof
+settings_of: g1_walk                 # the unit's IMU mounting: the BeyondMimic logs' (scripts/import_bag.py)
+mocap_utc_offset_h: -7.0
+bags:
+  arma0:
+    bag: Dataset_beyondmimic/rosbag_ablation/arma0_rosbag2_2025_10_22-00_29_58/rosbag2_2025_10_22-00_29_58_0_filter.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/arma0_rosbag2_2025_10_22-00_29_58/metadata.yaml
+    takes: [armature0_take1.csv, armature0_take2.csv, armature0_take3.csv]
+    split: train
+  arma0p1:
+    bag: Dataset_beyondmimic/rosbag_ablation/arma0.1_rosbag2_2025_10_22-00_44_01/rosbag2_2025_10_22-00_44_01_0_filter.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/arma0.1_rosbag2_2025_10_22-00_44_01/metadata.yaml
+    takes: [armature0.1_take1.csv, armature0.1_take2.csv, armature0.1_take3.csv]
+    split: train
+  arma10:
+    bag: Dataset_beyondmimic/rosbag_ablation/arma10_rosbag2_2025_10_22-00_48_58/rosbag2_2025_10_22-00_48_58_0_filter.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/arma10_rosbag2_2025_10_22-00_48_58/metadata.yaml
+    takes: [armature10_take1.csv, armature10_take2.csv, armature10_take3.csv]
+    split: held_out
+  wn5:
+    bag: Dataset_beyondmimic/rosbag_ablation/wn5_rosbag2_2025_10_22-00_54_05/rosbag2_2025_10_22-00_54_05_0_filter.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/wn5_rosbag2_2025_10_22-00_54_05/metadata.yaml
+    takes: [nf5_take1.csv, nf5_take2.csv, nf5_take3.csv]
+    split: train
+  wn25:
+    bag: Dataset_beyondmimic/rosbag_ablation/wn25_rosbag2_2025_10_22-00_57_52/rosbag2_2025_10_22-00_57_52_0_filter.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/wn25_rosbag2_2025_10_22-00_57_52/metadata.yaml
+    takes: [nf25_take1.csv, nf25_take2.csv, nf25_take3.csv]
+    split: held_out
+  asap:
+    bag: Dataset_beyondmimic/rosbag_ablation/asapgain_rosbag2_2025_10_22-01_03_25/rosbag2_2025_10_22-01_03_25_0_filter.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/asapgain_rosbag2_2025_10_22-01_03_25/metadata.yaml
+    takes: [asap_take1.csv, asap_take2.csv, asap_take3.csv]
+    split: train
+  quat:
+    bag: Dataset_beyondmimic/rosbag_ablation/quat_rosbag2_2025_10_22-01_17_38/rosbag2_2025_10_22-01_17_38_0_filter.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/quat_rosbag2_2025_10_22-01_17_38/metadata.yaml
+    takes: [quat_take1.csv, quat_take2.csv, quat_take3.csv]
+    split: held_out
+  axisangle:
+    bag: Dataset_beyondmimic/rosbag_ablation/axisangle_rosbag2_2025_10_22-01_24_25/fix.mcap
+    metadata: null                    # the archive holds no metadata.yaml for this bag
+    # aa_take4.csv is left out: it starts 6.3 s after the bag's last cycle (scripts/import_bag.py refuses it)
+    takes: [aa_take1.csv, aa_take2.csv, aa_take3.csv]
+    split: train
+  delay10:
+    bag: Dataset_beyondmimic/rosbag_ablation/10ms_rosbag2_2025_10_22-03_36_03/rosbag2_2025_10_22-03_36_03_0.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/10ms_rosbag2_2025_10_22-03_36_03/metadata.yaml
+    takes: [delay10_take1.csv, delay10_take2.csv, delay10_take3.csv]
+    split: train
+  delay5:
+    bag: Dataset_beyondmimic/rosbag_ablation/5ms_rosbag2_2025_10_22-03_41_01/rosbag2_2025_10_22-03_41_01_0.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/5ms_rosbag2_2025_10_22-03_41_01/metadata.yaml
+    takes: [delay5_take1.csv, delay5_take2.csv, delay5_take3.csv]
+    split: held_out
+  delay2:
+    bag: Dataset_beyondmimic/rosbag_ablation/2ms_rosbag2_2025_10_22-03_50_34/rosbag2_2025_10_22-03_50_34_0.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/2ms_rosbag2_2025_10_22-03_50_34/metadata.yaml
+    takes: [delay2_take1.csv, delay2_take2.csv, delay2_take3.csv]
+    split: train
+  hist4:
+    bag: Dataset_beyondmimic/rosbag_ablation/hist4_rosbag2_2025_10_22-07_00_11/rosbag2_2025_10_22-07_00_11_0.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/hist4_rosbag2_2025_10_22-07_00_11/metadata.yaml
+    takes: [history4_take1.csv, history4_take2.csv, history4_take3.csv]
+    split: train
+  hist8:
+    bag: Dataset_beyondmimic/rosbag_ablation/hist8_rosbag2_2025_10_22-07_03_51/rosbag2_2025_10_22-07_03_51_0.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/hist8_rosbag2_2025_10_22-07_03_51/metadata.yaml
+    takes: [history8_take1.csv, history8_take2.csv, history8_take3.csv]
+    split: held_out
+  hist25:
+    bag: Dataset_beyondmimic/rosbag_ablation/hist25_rosbag2_2025_10_22-07_06_58/rosbag2_2025_10_22-07_06_58_0.mcap
+    metadata: Dataset_beyondmimic/rosbag_ablation/hist25_rosbag2_2025_10_22-07_06_58/metadata.yaml
+    takes: [history25_take1.csv, history25_take2.csv, history25_take3.csv]
+    split: train

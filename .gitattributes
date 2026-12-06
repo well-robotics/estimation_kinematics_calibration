@@ -1,2 +1,16 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# The dataset snapshot and the meshes live in git LFS (brief, git). Nothing in datasets/ is ever converted (-text), so a
+# clone reproduces every byte and MANIFEST.sha256 checks.
+datasets/** filter=lfs diff=lfs merge=lfs -text
+*.obj filter=lfs diff=lfs merge=lfs -text
+*.STL filter=lfs diff=lfs merge=lfs -text
+# Text stays in plain git so that a change shows as a diff: YAML, URDF, MJCF XML, Markdown, the manifest, the licence.
+datasets/**/*.yaml !filter !diff !merge -text
+datasets/**/*.md !filter !diff !merge -text
+datasets/**/*.urdf !filter !diff !merge -text
+datasets/**/*.xml !filter !diff !merge -text
+datasets/**/MANIFEST.sha256 !filter !diff !merge -text
+datasets/**/LICENSE !filter !diff !merge -text
+tests/golden/*.npz binary
+# The robots' model files are copies whose bytes the descriptions pin by a sha256 (robots/*/robot.yaml urdf_sha256):
+# never converted either.
+robots/** -text

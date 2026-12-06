@@ -1,0 +1,66 @@
+# B1's noise densities and prior (data/dataset.py load_estimation), shared by every estimator of a model. noise holds
+# each model's, set by the calibration (scripts/train.py; docs/calibration.md); hand_tuned the values tuned by hand on
+# the B1 log before it, CAEKF's (configs/b1.yaml at f1ebb61; the steps its comments name are those of CAEKF's
+# configs/tuning_log.md), kept for comparison (configs/runs.yaml variant hand_tuned).
+# Floats carry a decimal point and a signed exponent: YAML 1.1 reads 1e-3 as a string, and config.py refuses it.
+noise:
+  # scripts/train.py b1_bloesch_fit_lm_workers5_from_pretuning: the trot held out at 4.603 cm/s, hand-tuned 4.705
+  bloesch:
+    imu:
+      sigma2_a: [2.0596e-04, 9.5808e-03, 2.4690e-01]
+      sigma2_w: 3.7436e-06
+      sigma2_ba: 2.7082e-07
+      sigma2_bw: 4.8358e-11
+    slip:
+      stance: [2.0943e-05, 4.1802e-05, 1.5662e-03]
+      swing: [9.6271e+02, 9.6271e+02, 9.6271e+02]
+    kinematics:
+      sigma2_q: 1.8393e-08
+      sigma2_kin: [1.8431e-08, 2.2687e-06, 2.8078e-08]
+  # scripts/train.py b1_hartley_fit_lm_workers5_from_pretuning: the trot held out at 4.590 cm/s, hand-tuned 4.706
+  hartley:
+    imu:
+      sigma2_a: [3.2720e-04, 1.0827e-02, 8.9906e-03]
+      sigma2_w: 5.8041e-06
+      sigma2_ba: 4.4165e-08
+      sigma2_bw: 5.2686e-12
+    slip:
+      stance: [6.0372e-05, 6.0372e-05, 6.0372e-05]
+      swing: [1.0000e+03, 1.0000e+03, 1.0000e+03]
+    kinematics:
+      sigma2_q: 1.0692e-09
+      sigma2_kin: [8.2566e-09, 1.0968e-06, 1.5766e-10]
+hand_tuned:
+  imu:
+    # Accelerometer density, body frame, diagonal, m^2/s^3: the trot random-walk fit in the body frame (tuning step
+    # 15). The rest density is 200-900 times smaller.
+    sigma2_a: [6.25e-3, 1.14e-2, 9.37e-3]
+    # Gyro density, isotropic, rad^2/s. Rest 5.6e-7; step 04 tried 1e-5 and step 05 reverted it.
+    sigma2_w: 1.0e-6
+    # Accelerometer bias random walk, isotropic, m^2/s^5: a prior, not identifiable in 216 s.
+    sigma2_ba: 1.0e-6
+    # Gyro bias random walk, isotropic, rad^2/s^3: step 14 (1e-9 -> 2e-10) from the still windows.
+    sigma2_bw: 2.0e-10
+  slip:
+    # Stance slip of the contact point, body frame, m^2/s, in units of which the front end's density scales each
+    # interval's (data/frontend.py). Isotropic, which Hartley's model requires.
+    stance: [1.0e-4, 1.0e-4, 1.0e-4]
+    # Swing, m^2/s, Bloesch's model only: far above 1.5 L^2 / T_sw (0.7 and 0.3 m^2/s).
+    swing: [1.0e+3, 1.0e+3, 1.0e+3]
+  kinematics:
+    # Encoder noise per joint and sample, rad^2: step 03 (1e-3 -> 1e-4 rad).
+    sigma2_q: 1.0e-8
+    # Kinematic-model noise per sample, body frame, m^2: steps 01, 03 and 10.
+    sigma2_kin: [2.5e-7, 4.0e-8, 4.0e-8]
+prior:
+  # Initial standard deviations of (p, v, theta, b_a, b_w); position and yaw only fix the frame.
+  std_position_m: 1.0e-3
+  std_velocity_mps: 2.0e-2
+  std_attitude_rad: 5.0e-3          # body frame; the accelerometer tilt is limited by the accelerometer bias / g
+  std_bias_acc_mps2: 5.0e-2
+  std_bias_gyro_radps: 3.0e-4       # at least the standard error of the still-window mean, about 2e-4
+  # Bloesch's model: the feet start at the kinematics of the first sample with this variance, at least
+  # foot_floor_factor * max|y|^2 * max sigma_theta^2 ("prior without y_0"). The MHE takes this EKF prior as its first
+  # arrival.
+  foot_variance_m2: 1.0
+  foot_floor_factor: 100.0

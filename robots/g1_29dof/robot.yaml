@@ -1,0 +1,78 @@
+# The 29-DoF Unitree G1 as the estimators see it (README.md, A new robot or log). The folder is a copy of SuperMimic's
+# sources/robots/g1_29dof/ (SOURCE.md): BeyondMimic's unitree_description 0.3.2, the robot the BeyondMimic bags were
+# recorded on (datasets/g1_walk/SOURCE.md: their /robot_description equals urdf/g1/main.urdf in every joint placement).
+# Edit the model here, never in SuperMimic; urdf_sha256 then changes with it.
+name: g1_29dof
+urdf: urdf/g1/main.urdf
+urdf_sha256: 31eb50b765313ffd5c962252c96355b981ba1b0102e10c25309c0ae6cb6ab7b0
+# B: the pelvis IMU, fixed to the root body (main.urdf imu_in_pelvis_joint, xyz 0.04525 0 -0.08339, rpy 0 0 0), turned
+# by the unit's mounting (imu.mounting_rpy_rad below; the BeyondMimic unit's in its datasets, SOURCE.md); the bags'
+# base_imu reads in it. The torso IMU sits above the waist joints and is refused by the invariant EKF and the front end.
+imu_frame: imu_in_pelvis
+# Sensor order: the hardware interface's (urdf/g1/ros2_control.xacro), the same as the URDF's: left leg, right leg,
+# waist, left arm, right arm. robot/kinematics.py maps them by name, never by index.
+joint_names: [left_hip_pitch_joint, left_hip_roll_joint, left_hip_yaw_joint, left_knee_joint, left_ankle_pitch_joint,
+              left_ankle_roll_joint, right_hip_pitch_joint, right_hip_roll_joint, right_hip_yaw_joint, right_knee_joint,
+              right_ankle_pitch_joint, right_ankle_roll_joint, waist_yaw_joint, waist_roll_joint, waist_pitch_joint,
+              left_shoulder_pitch_joint, left_shoulder_roll_joint, left_shoulder_yaw_joint, left_elbow_joint,
+              left_wrist_roll_joint, left_wrist_pitch_joint, left_wrist_yaw_joint, right_shoulder_pitch_joint,
+              right_shoulder_roll_joint, right_shoulder_yaw_joint, right_elbow_joint, right_wrist_roll_joint,
+              right_wrist_pitch_joint, right_wrist_yaw_joint]
+# One point per foot: the toe, 0.08 m ahead of the robot's own sole frames LL_FOOT and LR_FOOT (main.urdf
+# LL_FOOT_frame, LR_FOOT_frame: xyz 0.04 0 -0.037 in the ankle-roll link, rpy 0, where the robot's own estimator
+# reports each sole's wrench), so at (0.12, 0, -0.037) in the ankle-roll link, 2 cm behind the sole's front. Over the
+# 27 training takes of the mocap ablation (configs/g1_takes.yaml), with B1's noise, the invariant EKF's skill velocity
+# has a median of 36.4 cm/s from the truth there, 38.3 at the sole frame and 40.5 below the ankle, (0, 0, -0.037);
+# walking and running lose 0.75 and 1.10 cm/s of height there, 1.26 and 9.27 at the sole frame (scripts/frontend.py
+# sweep; docs/results_g1.md).
+contacts:
+  - {name: left_foot, kind: point, frame: LL_FOOT, offset_frame: LL_FOOT, offset_m: [0.08, 0.0, 0.0]}
+  - {name: right_foot, kind: point, frame: LR_FOOT, offset_frame: LR_FOOT, offset_m: [0.08, 0.0, 0.0]}
+
+# How the IMU readings are timed and scaled (data/preprocessing.py): read with the joints (lag 0), each interval
+# holding its first sample, the accelerometer scaled at rest.
+imu:
+  lag_s: 0.0
+  hold: interval_start
+  accel_scale: still_window
+  mounting_rpy_rad: [0.0, 0.0, 0.0]   # the description's own B; a unit mounted otherwise overrides it (dataset.yaml)
+# The contact front end on the joints and the IMU alone (data/frontend.py; docs/contact.md): the momentum observer at
+# K = 75 1/s with the armature of the hardware's reflected rotor inertia, the normal along the specific force
+# low-passed at K, and B1's forces as shares of the load each foot carries over the still window (robots/b1/robot.yaml),
+# the hysteresis held for two samples. At the toe the load reads low (89 N for g1_walk's left foot, 176 N at the sole
+# frame), so that with 100 and 50 N a foot is out of stance at the end of 22 of the 48 logs' still windows, where a
+# start is refused (data/preprocessing.py startup_refusal); with the shares none is, and the skill's median above holds
+# (34.5 cm/s with 100 and 50 N).
+frontend:
+  gain_per_s: 75.0
+  armature_kgm2: {left_hip_pitch_joint: 0.01017752004, left_hip_roll_joint: 0.025101925,
+                  left_hip_yaw_joint: 0.01017752004, left_knee_joint: 0.025101925, left_ankle_pitch_joint: 0.00721945,
+                  left_ankle_roll_joint: 0.00721945, right_hip_pitch_joint: 0.01017752004,
+                  right_hip_roll_joint: 0.025101925, right_hip_yaw_joint: 0.01017752004, right_knee_joint: 0.025101925,
+                  right_ankle_pitch_joint: 0.00721945, right_ankle_roll_joint: 0.00721945,
+                  waist_yaw_joint: 0.01017752004, waist_roll_joint: 0.00721945, waist_pitch_joint: 0.00721945,
+                  left_shoulder_pitch_joint: 0.003609725, left_shoulder_roll_joint: 0.003609725,
+                  left_shoulder_yaw_joint: 0.003609725, left_elbow_joint: 0.003609725,
+                  left_wrist_roll_joint: 0.003609725, left_wrist_pitch_joint: 0.00425, left_wrist_yaw_joint: 0.00425,
+                  right_shoulder_pitch_joint: 0.003609725, right_shoulder_roll_joint: 0.003609725,
+                  right_shoulder_yaw_joint: 0.003609725, right_elbow_joint: 0.003609725,
+                  right_wrist_roll_joint: 0.003609725, right_wrist_pitch_joint: 0.00425, right_wrist_yaw_joint: 0.00425}
+  normal: specific_force_low_passed
+  load_shares: {enter: 0.595579832872, leave: 0.297789916436, probability_center: 0.893369749307,
+                probability_scale: 0.0893369749307}
+  enter_after_s: 0.002
+  probability_floor: 0.001
+# The controller's cycle, 500 Hz: the nominal grid the estimators step on, online (online.py) as over a log, whose dt
+# must be this one; a reading's own time only finds dropped cycles.
+clock:
+  dt_s: 0.002
+# The start of a run: the robot stands still this long, and the first estimate comes from it (pipeline.py
+# initial_state); a log whose own still window is shorter uses all of it.
+startup:
+  still_s: 2.0
+# The estimator that runs on the robot, OnlineEstimator's default (online.py): Hartley's invariant EKF, the best of the
+# four on B1's truth and the G1's held-out takes within a cycle's budget; its MHE and Bloesch's estimators gain nothing
+# measurable over it (docs/results_b1.md, docs/results_g1.md).
+online:
+  estimator: hartley_inekf
+  solver: none

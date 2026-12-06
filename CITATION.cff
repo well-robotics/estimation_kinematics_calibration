@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the associated paper."
-title: "LegBiCal"
+title: "legged_estimation: Legged Estimation and Calibration"
 type: software
+version: "2.0.0"
 authors:
   - family-names: Cheng
     given-names: Denglin
@@ -9,9 +10,11 @@ authors:
     given-names: Jiarong
   - family-names: Xiong
     given-names: Xiaobin
-repository-code: "https://github.com/DLinC3/LegBiCal"
+repository-code: "https://github.com/well-robotics/estimation_kinematics_calibration"
+url: "https://denglinc.github.io/legged_estimation/"
+license: BSD-3-Clause
 preferred-citation:
-  type: article
+  type: conference-paper
   title: "Simultaneous Calibration of Noise Covariance and Kinematics for State Estimation of Legged Robots via Bi-level Optimization"
   authors:
     - family-names: Cheng
@@ -20,7 +23,11 @@ preferred-citation:
       given-names: Jiarong
     - family-names: Xiong
       given-names: Xiaobin
-  year: 2025
+  collection-title: "Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)"
+  year: 2026
+  start: 2441
+  end: 2448
+  doi: "10.1109/ICRA57385.2026.11697412"
   identifiers:
     - type: arxiv
       value: "2510.11539"

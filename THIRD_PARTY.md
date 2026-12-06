@@ -1,23 +1,9 @@
-# Third-party material
+# Third-Party Material and Dataset Notices
 
-The repository is distributed under the root MIT license except where a file
-or subtree carries its own notice.
+This repository is distributed under the root [BSD-3-Clause](LICENSE) license except where a subtree carries its own upstream notice.
 
-- `prime/stride_prime/vendor/PRIME/` is a compact derivative of
-  [well-robotics/PRIME](https://github.com/well-robotics/PRIME), pinned from
-  commit `b848ceecd451f4786ce39dcefa59e96dbaa369ba`. It retains the BSD
-  3-Clause notice in `prime/stride_prime/vendor/PRIME/LICENSE` and includes
-  Crocoddyl code.
-- `prime/g1_prime/third_party/PRIME/` is the independently pinned PRIME subset
-  used by the G1 calibration implementation. Its BSD 3-Clause license and
-  vendoring record are retained in that subtree.
-- CasADi, Fatrop, Pinocchio, Eigen, Boost, NumPy, SciPy, CVXPY, and Torch are
-  external dependencies and are not relicensed here.
-- `matlab/data/stride_demo.mat` contains project experiment signals and
-  precomputed kinematic quantities. STRIDE controller and simulator sources
-  are not included. The corresponding STRIDE source revision was
-  `37d32610ec758a2da2734c662201022fe4a3231d`.
-- `python/bilevel/resources/data/b1.npz` contains the project B1 hardware
-  trajectory used by the Python example. `python/bilevel/resources/robot/B1.urdf`
-  is the robot description required to interpret that trajectory.
-- `matlab/assets/` contains figures generated for the associated paper.
+- **`robots/b1/`**: Unitree B1 URDF, MJCF, and meshes carry their upstream BSD-3-Clause license; see `robots/b1/LICENSE`.
+- **`robots/g1_29dof/`**: Unitree G1 29-DoF description derived from upstream `unitree_description` (BSD-3-Clause); see `robots/g1_29dof/SOURCE.md` and `robots/g1_29dof/package.xml`.
+- **`datasets/b1/`**: Unitree B1 hardware log with motion capture recorded and released by the author; see `datasets/b1/SOURCE.md`.
+- **BeyondMimic G1 Evaluation Benchmark**: Referenced for humanoid validation metrics and plots (`docs/source/results/g1.md`, `docs/figures/readme/g1_*`). Original BeyondMimic ROS 2 bags and OptiTrack takes are **not redistributed** in this repository and may be imported locally via `scripts/import_takes.py`.
+- **External Dependencies**: Eigen, Pinocchio, CasADi, Fatrop, acados, JAX, NumPy, SciPy, nanobind, and scikit-build-core are external dependencies governed by their respective licenses and are not relicensed here.

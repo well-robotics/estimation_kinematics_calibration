@@ -1,7 +1,0 @@
-build/
-out/
-__pycache__/
-*.pyc
-*.so
-*.egg-info/
-.pytest_cache/

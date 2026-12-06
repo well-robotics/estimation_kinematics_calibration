@@ -1,0 +1,64 @@
+# The runs (pipeline.py load_runs; scripts/run.py runs them by name, --list lists them). Each group runs every dataset
+# it names (a pattern matches the directories of datasets/) with every estimator (configs/estimators/*.yaml), solver
+# and variant; a run is named <dataset>_<estimator>[_<solver>][_<variant>], with no solver for a filter (none) and no
+# variant for plain. The frame is the initial state's (pipeline.py initial_state): truth_at_start takes the truth's
+# position and yaw at the first step, origin starts at zero and is mapped to the world by the truth when there is one.
+#
+# A variant changes, on top of its dataset and estimator, the robot the log is read through (robot), some of the
+# robot's settings (settings: data/dataset.py apply_overrides), the noise values' source (noise: calibrated or
+# hand_tuned, robots/<robot>/estimation.yaml) or the estimator file's keys (estimator).
+variants:
+  hand_tuned: {noise: hand_tuned}          # the noise values before the calibration
+  still15: {settings: {startup_still_s: 15.0}}  # B1's whole still window, 15 s, instead of the 2 s start-up
+  p3: {estimator: {policy: p3}}            # the custom kernel's on-robot policy: two to four steps a window
+  n0: {estimator: {horizon: 0}}            # a window of one sample: the filter's step, by another route
+  23dof: {robot: g1_23dof}                 # a 29-DoF G1 log read through the 23-DoF description's 23 joints
+groups:
+  # B1, the whole log against the truth: both filters, with the hand-tuned noise and the 15 s still window beside
+  - datasets: [b1]
+    frame: truth_at_start
+    estimators: [bloesch_ekf, hartley_inekf]
+    solvers: [none]
+    variants: [plain, hand_tuned, still15]
+  # both MHEs on every solver: the optimization line (Fatrop, acados), the custom kernel and the Python reference
+  - datasets: [b1]
+    frame: truth_at_start
+    estimators: [bloesch_mhe, hartley_inmhe]
+    solvers: [fatrop, acados, gn, reference_gn]
+    variants: [plain]
+  - datasets: [b1]
+    frame: truth_at_start
+    estimators: [bloesch_mhe, hartley_inmhe]
+    solvers: [gn]
+    variants: [p3, hand_tuned, still15]
+  - datasets: [b1]
+    frame: truth_at_start
+    estimators: [bloesch_mhe, hartley_inmhe]
+    solvers: [reference_gn]
+    variants: [n0]
+  # every BeyondMimic log of the 29-DoF G1 (optional: imported locally by scripts/import_bag.py / import_takes.py),
+  # the mocap takes against their truth, the others with none (origin), and each through 23-DoF where installed
+  - datasets: [g1_*]
+    optional: true
+    frame: origin
+    estimators: [bloesch_ekf, hartley_inekf]
+    solvers: [none]
+    variants: [plain, 23dof]
+  - datasets: [g1_*]
+    optional: true
+    frame: origin
+    estimators: [bloesch_mhe, hartley_inmhe]
+    solvers: [gn]
+    variants: [plain, p3, 23dof]
+  - datasets: [g1_*]
+    optional: true
+    frame: origin
+    estimators: [bloesch_mhe, hartley_inmhe]
+    solvers: [fatrop, acados]
+    variants: [plain]
+  - datasets: [g1_walk]
+    optional: true
+    frame: origin
+    estimators: [bloesch_mhe, hartley_inmhe]
+    solvers: [fatrop, acados]
+    variants: [23dof]

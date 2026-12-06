@@ -1,17 +1,28 @@
+# Build products, caches and results are never committed (brief, git).
+build/
+docs/_build/
+install/
+log/
+/results/
 __pycache__/
 *.py[cod]
+*.so
 *.egg-info/
 .pytest_cache/
-.cache/
-.mypy_cache/
-.ipynb_checkpoints/
+_skbuild/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+c_generated_code/
+acados_ocp*.json
+tmp_casadi_compiler_shell*
+jit_tmp*
+# A dataset copy must never bring CAEKF's self-link along (rsync --exclude='/data').
+/datasets/*/data
 
-.build/
-.local/
-build/
-dist/
-runs/
-outputs/
-casadi_cache/
-*.mex*
-*.casadi
+# local archives of a dataset (not part of the tree)
+datasets/*.zip
+
+# Locally imported third-party datasets and robot models without redistribution terms
+/datasets/g1_*/
+/robots/g1_23dof/

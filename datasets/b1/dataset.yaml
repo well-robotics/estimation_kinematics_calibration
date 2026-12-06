@@ -1,0 +1,31 @@
+# The B1 recording as the estimators read it. Times are in seconds: data/dataset.py converts them with the log's dt and
+# refuses one that is not a whole number of samples (|t/dt - k| <= 1e-9), so the meaning stays the same on a robot
+# sampled at another rate. Every value cites its source.
+name: b1
+version: 1                  # any change to the data makes a new directory and version; this snapshot never changes
+robot: b1                   # robots/b1/robot.yaml
+adapter: b1                 # src/legged_estimation/data/b1.py
+store: b1.zarr              # zarr format 2 (README.md); the urdf and mjcf paths in its attrs are not used
+# At rest, all feet down (README.md, Timeline: standing still 0-17.4 s). A run takes the robot's start-up of it, its
+# first startup.still_s (robots/b1/robot.yaml, 2 s: 1 to 3 s), for the accelerometer scale, the tilt and the gyro bias,
+# and starts at its end, so that its samples are not used twice; the whole window, 15 s, is the still15 variant.
+still_window_s: [1.0, 16.0]
+evaluation:
+  # README.md Timeline (steps 0 / 3481 / 35200 / 40710 / 41695 / 43200), end exclusive.
+  timeline_s:
+    stand: [0.0, 17.405]
+    trot: [17.405, 176.0]
+    posture: [176.0, 203.55]
+    trot2: [203.55, 208.475]
+    stand2: [208.475, 216.0]
+  truth_velocity_std_mps: 7.0e-3       # added to the velocity NEES
+  truth_attitude_std_deg: 0.1          # added to the tilt NEES (README.md: about 0.1 deg)
+  drift_window_s: 10.0                 # the drift's window
+  drift_min_distance_m: 1.0            # windows shorter than this are not scored
+  yaw_align_s: 1.0                     # the yaw aligned over the run's first second
+  tilt_offset_s: 1.0                   # world-frame tilt offset over the run's first second
+  tilt_two_offset_every_s: 5.0e-2      # every 10th row
+  tilt_nees_two_offset_every_s: 2.5e-2 # every 5th trot row
+  first_part_s: 60.0                   # rows from the start to start + 60 s inclusive
+  bias_settle_s: 5.0                   # gyro z bias range from 5 s into the run on
+  results_segment: trot                # the segment the headline numbers come from

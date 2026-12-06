@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-and-gn:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          environment-name: legged
+          cache-environment: true
+      - name: Install ruff and build editable package
+        run: |
+          pip install --no-deps ruff
+          CMAKE_ARGS="-DLEGGED_NATIVE_ARCH=OFF" pip install --no-build-isolation --no-deps -e .
+      - name: Lint with ruff
+        run: ruff check src tests scripts
+      - name: Run core, gn, and fatrop test suites
+        run: python scripts/check.py --only core,gn,fatrop
+
+  jax-calibration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          environment-name: legged
+          cache-environment: true
+      - name: Install editable package and JAX CPU
+        run: |
+          CMAKE_ARGS="-DLEGGED_NATIVE_ARCH=OFF" pip install --no-build-isolation --no-deps -e .
+          pip install --no-deps jax==0.12.0.1 jaxlib==0.12.0.1 ml_dtypes==0.6.0 opt_einsum==3.4.0
+      - name: Run synthetic JAX differentiable twin tests
+        run: pytest -q -m "jax and not (slow or b1 or g1)"
+
+  cpp-standalone:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: cpp
+          create-args: >-
+            -c conda-forge cmake make compilers eigen=5.0.1 python=3.12
+      - name: Build, install, and verify zero allocations (quadruped + biped)
+        run: |
+          cmake -S . -B build/cpp -DLEGGED_BUILD_PYTHON=OFF -DLEGGED_NATIVE_ARCH=OFF
+          cmake --build build/cpp -j
+          cmake --install build/cpp --prefix build/install
+          test -f build/install/lib/cmake/legged_gn/legged_gnTargets.cmake
+          LD_PRELOAD=build/cpp/cpp/liblegged_malloc_count.so build/cpp/cpp/legged_driver | python -c '
+          import json, sys
+          rows = [json.loads(line) for line in sys.stdin]
+          assert len(rows) == 4 and all(r["allocations"] == 0 for r in rows), rows
+          '
+      - name: Verify biped-only build (LEGGED_MAX_CONTACTS=2)
+        run: |
+          cmake -S . -B build/biped -DLEGGED_BUILD_PYTHON=OFF -DLEGGED_NATIVE_ARCH=OFF -DLEGGED_MAX_CONTACTS=2
+          cmake --build build/biped -j
+          LD_PRELOAD=build/biped/cpp/liblegged_malloc_count.so build/biped/cpp/legged_driver | python -c '
+          import json, sys
+          rows = [json.loads(line) for line in sys.stdin]
+          assert len(rows) == 2 and all(r["contacts"] == 2 and r["allocations"] == 0 for r in rows), rows
+          '
+
+  deploy-online-core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: online_core
+          create-args: >-
+            -c conda-forge cmake make compilers eigen=5.0.1 pinocchio=4.1.0 yaml-cpp
+      - name: Build deploy/online_core and verify zero steady-state allocations (B1 + G1)
+        run: |
+          cmake -S deploy/online_core -B build/online -DCMAKE_BUILD_TYPE=Release -DLEGGED_NATIVE_ARCH=OFF -DCMAKE_PREFIX_PATH="$CONDA_PREFIX"
+          cmake --build build/online -j
+          ctest --test-dir build/online --output-on-failure
+          LD_PRELOAD=build/online/liblegged_malloc_count.so \
+            build/online/test_online_core --repo-root "$(pwd)" --bench-steps 500 --require-zero-alloc
+

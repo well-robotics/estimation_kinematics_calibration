@@ -1,0 +1,21 @@
+# Bloesch's contact-aided MHE (estimators/bloesch_mhe.py) with the invariant arrival (docs/contact_aided_mhe.md);
+# robot-independent settings, the noise values and the prior are the robot's.
+family: bloesch
+method: mhe
+# N, the intervals the window spans (a run file overrides it)
+horizon: 10
+# the stopping policy of a step-by-step solver (configs/estimators/policies.yaml)
+policy: bloesch
+# each back-end's settings, read only when a run names it (pipeline.py _fatrop_settings, _acados_settings). The Jacobi
+# scale is the robot's.
+solver:
+  # Fatrop through CasADi (inference/fatrop/bloesch.py): its own tol and max_iter on the scaled problem
+  fatrop:
+    tolerance: 1.0e-8
+    max_iter: 50
+  # acados (inference/acados/bloesch.py): Gauss-Newton SQP
+  acados:
+    # on each of acados's residuals, in scaled units
+    tolerance: 1.0e-5
+    # SQP iterations
+    max_steps: 20

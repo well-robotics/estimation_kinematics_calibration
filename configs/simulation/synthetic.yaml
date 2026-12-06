@@ -1,0 +1,47 @@
+# The synthetic logs (src/legged_estimation/simulation/): their noise values, priors and contact layouts. Copied from
+# CAEKF f1ebb61 so that its consistency numbers can be reproduced draw for draw: caekf/synthetic.py DEFAULT_NOISE and
+# _finish's P0, caekf/synthetic_hartley.py HARTLEY_NOISE, P0_STD and LEG_AXES. Anisotropic on purpose (accelerometer
+# 1:4:2, slip 5:40:1, kinematics 4:1:2), so that a covariance in the wrong frame or of the wrong size moves the NEES or
+# the NIS visibly.
+bloesch:
+  noise:
+    sigma2_a: [2.0e-3, 8.0e-3, 4.0e-3]
+    sigma2_w: 4.0e-5
+    sigma2_ba: 1.0e-4
+    sigma2_bw: 1.0e-6
+    slip_stance: [1.0e-4, 8.0e-4, 2.0e-5]
+    slip_swing: [1.0e+3, 1.0e+3, 1.0e+3]
+    sigma2_kin: [1.0e-6, 2.5e-7, 5.0e-7]   # per contact i times (1 + 0.2 i), diagonal
+  # Variances of the initial estimate's error, order (p, v, theta, contacts, b_a, b_w), per block (CAEKF's P0 is
+  # written as variances, and its draw is cholesky(P0) times a standard normal)
+  prior_variance: {p: 1.0e-4, v: 1.0e-3, theta: 1.0e-4, contact: 1.0e-4, b_a: 1.0e-3, b_w: 1.0e-5}
+hartley:
+  noise:
+    sigma2_a: [2.0e-3, 8.0e-3, 4.0e-3]
+    sigma2_w: 4.0e-5
+    sigma2_ba: 1.0e-4
+    sigma2_bw: 1.0e-6
+    slip_stance: [2.0e-4, 2.0e-4, 2.0e-4]
+    sigma2_kin: [1.0e-6, 2.5e-7, 5.0e-7]   # per contact i rotated by Exp(axis_i) and times (1 + 0.2 i)
+  # Standard deviations of the prior on (R, v, p, b_w, b_a), per block
+  prior_std: {R: 1.0e-2, v: 3.0e-2, p: 1.0e-2, b_w: 1.0e-3, b_a: 3.0e-2}
+# The straight walk (simulation/straight_walk.py): CAEKF's prototypes/inmhe_fast/tools/straight_walk.py HIPS, its
+# height, its trot and its 0.25 s phase, kept as they are so that the walk is that tool's and not a layout's below: hips
+# in B (m), the base's height (m), the two groups, how long a group stands (s).
+straight_walk:
+  hips: [[0.35, 0.2, -0.45], [0.35, -0.2, -0.45], [-0.35, 0.2, -0.45], [-0.35, -0.2, -0.45]]
+  height: 0.45
+  trot: [[0, 3], [1, 2]]
+  phase_s: 0.25
+# Contact layouts: the hips in B (m), the trot's two groups and one rotation axis per contact for Hartley's non-diagonal
+# kinematic covariances. quadruped is CAEKF's (caekf/synthetic.py HIPS); biped is new: two contacts under the hips of a
+# 0.3 m wide pelvis, alternating.
+layouts:
+  quadruped:
+    hips: [[0.35, -0.15, -0.45], [0.35, 0.15, -0.45], [-0.35, -0.15, -0.45], [-0.35, 0.15, -0.45]]
+    trot: [[0, 3], [1, 2]]
+    axes: [[0.3, -0.2, 0.5], [-0.4, 0.1, 0.2], [0.2, 0.5, -0.3], [-0.1, -0.4, -0.5]]
+  biped:
+    hips: [[0.0, -0.15, -0.45], [0.0, 0.15, -0.45]]
+    trot: [[0], [1]]
+    axes: [[0.3, -0.2, 0.5], [-0.4, 0.1, 0.2]]

@@ -1,45 +1,57 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["scikit-build-core>=1.1", "nanobind>=3.0"]
+build-backend = "scikit_build_core.build"
 
 [project]
-name = "estimation-calibration"
-version = "0.1.0"
-description = "Estimation covariance and kinematic calibration for legged robot state estimation."
+name = "legged-estimation"
+version = "2.0.0"
+description = "legged_estimation: Legged Estimation and Calibration — differentiable auto-calibration (JAX) and real-time proprioceptive state estimation (EKF/MHE)"
 readme = "README.md"
-license = "MIT"
+license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
-authors = [
-  { name = "Denglin Cheng" }
-]
-dependencies = [
-  "numpy>=1.24",
-  "scipy>=1.10",
-  "casadi>=3.6",
-  "cvxpy>=1.4",
-  "pin>=2.6"
-]
+authors = [{ name = "Denglin Cheng" }]
+requires-python = ">=3.12,<3.13"
+# Installed from conda-forge (environment.yml): pinocchio with pinocchio.casadi is not on PyPI.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/denglinc/legged_estimation"
+Repository = "https://github.com/denglinc/legged_estimation"
+Documentation = "https://denglinc.github.io/legged_estimation/"
 
 [project.optional-dependencies]
-dev = ["build>=1", "pytest>=8"]
+jax = ["jax==0.12.0.1", "jaxlib==0.12.0.1", "ml_dtypes==0.6.0", "opt_einsum==3.4.0"]
+dev = ["ruff"]
 
-[project.scripts]
-estimation-calibration = "bilevel.run_bilevel:main"
-
-[tool.setuptools]
-package-dir = {"" = "python"}
-
-[tool.setuptools.packages.find]
-where = ["python"]
-include = ["bilevel*"]
-
-[tool.setuptools.package-data]
-bilevel = [
-  "resources/data/*.npz",
-  "resources/robot/*.urdf",
-  "resources/codegen/*.c"
-]
+[tool.scikit-build]
+build-dir = "build/{wheel_tag}"
+cmake.build-type = "Release"
+wheel.packages = ["src/legged_estimation"]
+editable.rebuild = false
+sdist.exclude = ["datasets", "results", "build", "robots/g1_23dof", "docs/figures/readme"]
 
 [tool.pytest.ini_options]
-testpaths = ["python/tests"]
+testpaths = ["tests"]
+# The default run is the fast unit tests; scripts/check.py runs the rest, one native back-end per process: b1 (needs
+# datasets/b1), g1 (needs the G1 logs, datasets/g1_*), slow, gn, fatrop, acados, and jax (the calibration's twins,
+# tests/differentiable).
+addopts = "--strict-markers -m 'not (b1 or g1 or slow or gn or fatrop or acados or jax)'"
+markers = [
+    "b1: needs the B1 dataset",
+    "g1: needs the G1 logs (datasets/g1_*)",
+    "slow: longer than a few seconds",
+    "machine: needs this machine's Fatrop and acados builds, and loads neither (tests/portability.py)",
+    "gn: loads the custom C++ Gauss-Newton module",
+    "fatrop: loads Fatrop, CasADi's plugin",
+    "acados: loads acados",
+    "jax: the differentiable back-end in JAX, an optional dependency (tests/differentiable)",
+]
+# acados_template reads its own deprecated options
+filterwarnings = ["ignore:to-Python converter:RuntimeWarning", "ignore:Call to deprecated function:DeprecationWarning"]
+
+# Checks only (ruff check).
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F"]

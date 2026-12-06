@@ -1,0 +1,12 @@
+# Hartley's contact-aided invariant MHE (estimators/hartley_inmhe.py), the arrival's Jacobian at its anchor
+# (docs/contact_aided_mhe.md); robot-independent settings, the noise values and the prior are the robot's.
+family: hartley
+method: mhe
+# N, the intervals the window spans (a run file overrides it)
+horizon: 10
+# m: the working frame moves to the newest base when that is farther than this from its origin; the same value as
+# hartley_inekf.yaml, so that N = 0 is the invariant EKF in one frame
+recentre_radius_m: 30.0
+# the stopping policy of a step-by-step solver and of the outer loop on Fatrop and acados (configs/estimators/
+# policies.yaml)
+policy: converged

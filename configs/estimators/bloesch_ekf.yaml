@@ -1,0 +1,4 @@
+# Bloesch's contact-aided EKF (estimators/bloesch_ekf.py) with the observability-constrained linearization
+# (docs/contact_aided_ekf.md); robot-independent settings, the noise values and the prior are the robot's.
+family: bloesch
+method: ekf

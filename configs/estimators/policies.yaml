@@ -1,0 +1,16 @@
+# The stopping policies of the step-by-step window solvers (inference/policies.py; the custom kernel mirrors them). An
+# estimator's file names one (configs/estimators/*.yaml policy), and a run file may override it. n below is the step in
+# the window metric, in posterior standard deviations.
+# converged: stop at n < tol, or at n < floor when it no longer shrinks tenfold, at most max_steps; the guard keeps the
+# state after one step when a run ends at the cap with its last n not below settled.
+converged: {kind: converged, tol: 1.0e-10, floor: 1.0e-6, max_steps: 20, first_step_on_failure: true, settled: 1.0e-3}
+# p3: the custom kernel's on-robot line: two steps, more while the last one exceeds tau, at most four; a pivot, a step
+# that is not finite or a step that does not shrink at or above floor keeps the warm start and marks the step invalid. A
+# second step that does not shrink and does not end the run is judged by the third, at settled.
+p3: {kind: p3, tau: 0.03, min_steps: 2, max_steps: 4, floor: 1.0e-6, settled: 1.0e-3}
+# bloesch: Bloesch's window has a cost, and plain Gauss-Newton does not always contract: the converged rule, and when a
+# step at or above backtrack_floor exceeds shrink times the previous one, a retreat along that previous full step: first
+# trial 1/2, halving up to max_halvings until the Armijo line (armijo) is met; if no trial meets it the full step stands.
+bloesch: {kind: bloesch, tol: 1.0e-10, floor: 1.0e-6, max_steps: 20, backtrack_floor: 1.0e-3, shrink: 0.5, armijo: 1.0e-4, max_halvings: 30}
+# one_step: one Gauss-Newton step per window: with step_prior at N = 0, the invariant EKF (docs/contact_aided_mhe.md)
+one_step: {kind: fixed, k: 1}

@@ -1,0 +1,37 @@
+# The legged environment. Every package that can move a rounding error is pinned to the version (and, where the build
+# matters, the build) verified on x86-64 Linux; the C++ build tools are nanobind and scikit-build-core.
+#   mamba env create -f environment.yml
+#   conda run -n legged pip install --no-build-isolation --no-deps -e .
+# acados_template is optional (README.md, Install): point a .pth file in site-packages at
+# ~/opt/acados-v0.6.0/interfaces/acados_template and set ACADOS_SOURCE_DIR and TERA_PATH if using the acados solver.
+name: legged
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.16
+  - numpy=2.5.4
+  - scipy=1.18.1
+  - casadi=3.7.2=py312h5f23809_4   # pinocchio.casadi is built against it
+  - pinocchio=4.1.0
+  - zarr=3.4.2
+  - numcodecs=0.17.1
+  - pyyaml=6.0.3
+  - pytest=9.2.0
+  - eigen=5.0.1                    # the C++ kernel's Eigen
+  - libblasfeo=0.1.4.3=h867a947_302  # casadi's dependency; X64_INTEL_HASWELL
+  - libblas=3.11.0=*openblas
+  - libopenblas=0.3.34=openmp*
+  - cython=3.3.0                   # acados_template
+  - deprecated=3.0.0               # acados_template
+  - matplotlib=3.11.2              # scripts/report.py and acados_template
+  - nanobind=3.0.1                 # 2026-09-18
+  - scikit-build-core=1.1.1        # 2026-10-03
+  - pip
+variables:
+  GIT_OPTIONAL_LOCKS: "0"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  # no packages from the user's site (~/.local), which would shadow the environment's: pip-freeze.txt is
+  # python -s -m pip freeze
+  PYTHONNOUSERSITE: "1"

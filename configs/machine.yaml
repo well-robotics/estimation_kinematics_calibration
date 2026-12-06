@@ -1,0 +1,3 @@
+# This machine's acados build, overridable by LEGGED_ACADOS_DIR (src/legged_estimation/paths.py). Fatrop is conda's,
+# through CasADi; the C++ kernel needs Eigen alone.
+acados_dir: ~/opt/acados-v0.6.0

@@ -1,0 +1,9 @@
+# The packages scripts/import_bag.py needs to read ROS 2 bags (mcap, zstd and lz4 chunks, ROS 2 CDR messages). They live
+# in a venv of their own, build/bagenv, made on top of the legged environment so that it sees numpy, zarr and
+# pinocchio; the legged environment itself stays as its lock describes (README.md, Setup):
+#   python -m venv --system-site-packages build/bagenv
+#   build/bagenv/bin/python -m pip install -r scripts/bag_requirements.txt
+mcap==1.6.0
+mcap-ros2-support==0.6.0
+zstandard==0.25.0
+lz4==4.4.5

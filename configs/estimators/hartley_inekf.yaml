@@ -1,0 +1,7 @@
+# Hartley's contact-aided invariant EKF (estimators/hartley_inekf.py) with Van Loan's exact process noise
+# (docs/contact_aided_ekf.md); robot-independent settings, the noise values and the prior are the robot's.
+family: hartley
+method: inekf
+# m: the working frame moves to the base when the base is farther than this from its origin: the right-invariant
+# covariance carries the lever arm from the origin.
+recentre_radius_m: 30.0

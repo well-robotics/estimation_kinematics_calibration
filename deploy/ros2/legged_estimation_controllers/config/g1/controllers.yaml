@@ -1,0 +1,55 @@
+# Drop-in legged_control2 / BeyondMimic controller configuration for Unitree G1 (29-DoF).
+#
+# Switch estimators by editing ONLY `state_estimator.ros__parameters.estimator.type`:
+#   - "hartley_inmhe" : Contact-aided Right-Invariant MHE (N=10, ~0.5 ms/step, 0 allocs)
+#   - "hartley_inekf" : Contact-aided Right-Invariant EKF (~0.02 ms/step, 0 allocs)
+#   - "bloesch_mhe"   : Observability-constrained Bloesch MHE (N=10, ~0.4 ms/step, 0 allocs)
+#   - "bloesch_ekf"   : Observability-constrained Bloesch EKF (~0.02 ms/step, 0 allocs)
+#   - "lkf"           : Baseline legged_control2 v3.6 GmObserver + LinearKalmanFilter
+#
+# IMPORTANT: Keep the controller instance name strictly `state_estimator` so downstream
+# controllers can claim the `state_estimator/legged_model` state interface.
+controller_manager:
+  ros__parameters:
+    update_rate: 500  # Hz
+
+    state_estimator:
+      type: legged_estimation_controllers/StateEstimator
+    standby_controller:
+      type: legged_controllers/StandbyController
+    walking_controller:
+      type: legged_rl_controllers/OnnxController
+
+state_estimator:
+  ros__parameters:
+    model:
+      base_name: "pelvis"
+      six_dof_contact_names: ["LL_FOOT", "LR_FOOT"]
+    imu_sensor_name: "base_imu"
+    odom_frame_id: "odom"
+
+    estimator:
+      type: "hartley_inmhe"
+      # Point to your checkout's robots/g1_29dof/{robot,estimation}.yaml (single source of truth).
+      robot_config: "/path/to/legged_estimation/robots/g1_29dof/robot.yaml"
+      estimation_config: "/path/to/legged_estimation/robots/g1_29dof/estimation.yaml"
+      policies_config: "/path/to/legged_estimation/configs/estimators/policies.yaml"
+      policy_name: "p3"         # "p3" (hard 2-4 iter RT budget) or "converged"
+      noise_source: "calibrated"
+      horizon: 10
+      recentre_radius_m: 30.0
+      # Optional per-unit IMU mounting override (rad, URDF rpy):
+      # imu_mounting_rpy_override: [-0.0228585694737, 0.0267719215062, -0.000923111872717]
+
+    # Baseline LKF parameters (active only when estimator.type == "lkf")
+    gm_observer:
+      cut_off_frequency: 10.0
+    estimation:
+      contact:
+        force_threshold: 150.0
+        force_scale: 15.0
+        zmp_length_x: 0.08
+        zmp_length_y: 0.025
+      position:
+        noise: 1.0e-2
+        topic: ""

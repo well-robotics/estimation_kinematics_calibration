@@ -1,0 +1,10 @@
+<library path="legged_estimation_controllers">
+  <class name="legged_estimation_controllers/StateEstimator"
+         type="legged_estimation_controllers::StateEstimatorController"
+         base_class_type="controller_interface::ChainableControllerInterface">
+    <description>
+      Drop-in legged_control2 state estimator supporting Hartley InMHE, Bloesch MHE,
+      Hartley InEKF, Bloesch OC-EKF, and baseline GmObserver + LKF.
+    </description>
+  </class>
+</library>

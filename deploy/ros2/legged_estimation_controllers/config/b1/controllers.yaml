@@ -1,0 +1,37 @@
+# Drop-in legged_control2 controller configuration for Unitree B1 (12-DoF quadruped, 200 Hz).
+#
+# Keep the controller instance name strictly `state_estimator` so downstream
+# controllers can claim `state_estimator/legged_model`.
+controller_manager:
+  ros__parameters:
+    update_rate: 200  # Hz
+
+    state_estimator:
+      type: legged_estimation_controllers/StateEstimator
+    standby_controller:
+      type: legged_controllers/StandbyController
+
+state_estimator:
+  ros__parameters:
+    model:
+      base_name: "trunk"
+      three_dof_contact_names: ["FR_foot", "FL_foot", "RR_foot", "RL_foot"]
+    imu_sensor_name: "base_imu"
+    odom_frame_id: "odom"
+
+    estimator:
+      type: "hartley_inmhe"     # hartley_inmhe | hartley_inekf | bloesch_mhe | bloesch_ekf | lkf
+      robot_config: "/path/to/legged_estimation/robots/b1/robot.yaml"
+      estimation_config: "/path/to/legged_estimation/robots/b1/estimation.yaml"
+      policies_config: "/path/to/legged_estimation/configs/estimators/policies.yaml"
+      policy_name: "p3"
+      noise_source: "calibrated"
+      horizon: 10
+      recentre_radius_m: 30.0
+
+    gm_observer:
+      cut_off_frequency: 10.0
+    estimation:
+      contact:
+        force_threshold: 150.0
+        force_scale: 15.0

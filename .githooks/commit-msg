@@ -1,0 +1,6 @@
+#!/bin/sh
+# Refuses attribution lines in commit messages (brief, git).
+if grep -qiE 'co-authored-by:.*(claude|anthropic)|generated with \[?claude' "$1"; then
+    echo "commit-msg: remove the Co-Authored-By / 'Generated with Claude Code' line" >&2
+    exit 1
+fi
